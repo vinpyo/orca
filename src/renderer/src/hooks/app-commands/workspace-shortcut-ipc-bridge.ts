@@ -2,7 +2,10 @@ import { TOGGLE_QUICK_COMMANDS_MENU_EVENT } from '@/lib/terminal/quick-commands/
 import { TOGGLE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
 import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
 import { emitCmdJRowIndexJump } from '@/lib/workspace/search/palette/cmd-j-row-index-jump'
-import { getSidebarNumberShortcutTargets } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
+import {
+  getBotNumberShortcutTargets,
+  getWorkspaceNumberShortcutTargets
+} from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { focusWindowByKey } from '@/lib/workspace/ownership/window-ownership-client'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
@@ -64,11 +67,8 @@ export function jumpToWorktreeIndexFromShortcut(index: number): void {
   if (store.activeView !== 'terminal') {
     return
   }
-  const shortcutTarget = getSidebarNumberShortcutTargets()[index]
-  if (shortcutTarget?.kind === 'bot') {
-    shortcutTarget.target.open()
-  } else if (shortcutTarget) {
-    const { target } = shortcutTarget
+  const target = getWorkspaceNumberShortcutTargets()[index]
+  if (target) {
     if (target.focusWindowKey) {
       void focusWindowByKey(target.focusWindowKey)
       return
@@ -80,6 +80,14 @@ export function jumpToWorktreeIndexFromShortcut(index: number): void {
       ...(target.executionHostId ? { executionHostId: target.executionHostId } : {})
     })
   }
+}
+
+export function jumpToBotIndexFromShortcut(index: number): void {
+  const store = useAppStore.getState()
+  if (store.activeModal === 'worktree-palette' || store.activeView !== 'terminal') {
+    return
+  }
+  getBotNumberShortcutTargets()[index]?.open()
 }
 
 export function jumpToTabIndexFromShortcut(index: number): void {
@@ -124,6 +132,7 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
   }
   unsubs.push(window.api.ui.onOpenTasks(openTasksFromShortcut))
   unsubs.push(window.api.ui.onJumpToWorktreeIndex(jumpToWorktreeIndexFromShortcut))
+  unsubs.push(window.api.ui.onJumpToBotIndex(jumpToBotIndexFromShortcut))
   unsubs.push(window.api.ui.onJumpToTabIndex(jumpToTabIndexFromShortcut))
   unsubs.push(window.api.ui.onWorktreeHistoryNavigate(navigateWorktreeHistoryFromShortcut))
 
