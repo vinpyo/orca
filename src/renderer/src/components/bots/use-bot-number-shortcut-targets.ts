@@ -6,7 +6,7 @@ import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folde
 import { setBotNumberShortcutTargets } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 import { openBotFromSidebar } from './BotRow'
 
-/** Publishes the listed bot rows, in shown order, as Cmd/Ctrl+1–9 targets; none while the list is folded or searching. */
+/** Publishes the listed bot rows, in shown order, as the bot 1–9 shortcut's targets; none while the list is folded or searching. */
 export function useBotNumberShortcutTargets(args: {
   entries: readonly BotSidebarEntry<Bot, BotGroup, FolderWorkspace>[]
   listed: boolean
@@ -31,7 +31,7 @@ export function useBotNumberShortcutTargets(args: {
         : [],
     [entries, listed, onOpenBot]
   )
-  // Why layout effect: Cmd/Ctrl+1–9 can fire right after commit, as for the workspace list's targets.
+  // Why layout effect: the bot 1–9 shortcut can fire right after commit, as for the workspace list's targets.
   useLayoutEffect(() => {
     setBotNumberShortcutTargets(targets)
   }, [targets])

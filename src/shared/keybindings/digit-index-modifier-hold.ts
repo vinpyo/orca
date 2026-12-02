@@ -29,3 +29,16 @@ export function holdsDigitIndexModifiers(
     )
   })
 }
+
+/** The first of `actionIds` whose 1–9 modifiers `input` holds exactly, or null; order breaks a shared chord. */
+export function heldDigitIndexAction<T extends KeybindingActionId>(
+  actionIds: readonly T[],
+  input: KeybindingInput,
+  platform: NodeJS.Platform,
+  overrides?: KeybindingOverrides
+): T | null {
+  return (
+    actionIds.find((actionId) => holdsDigitIndexModifiers(actionId, input, platform, overrides)) ??
+    null
+  )
+}

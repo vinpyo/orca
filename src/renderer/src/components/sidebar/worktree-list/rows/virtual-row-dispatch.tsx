@@ -259,6 +259,7 @@ export function renderWorktreeVirtualRow(
         )}
         <div className={cn('relative', sourceHidden && 'pointer-events-none opacity-0')}>
           <SidebarNumberHintBadge
+            actionId="workspace.selectByIndex"
             hintKey={workspaceRowNumberHintKey(
               folder ? getFolderWorkspaceHostIdentity(row.folderWorkspace) : row.rowKey
             )}

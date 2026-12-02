@@ -2,7 +2,10 @@ import { TOGGLE_QUICK_COMMANDS_MENU_EVENT } from '@/lib/terminal/quick-commands/
 import { TOGGLE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
 import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
 import { emitCmdJRowIndexJump } from '@/lib/workspace/search/palette/cmd-j-row-index-jump'
-import { getSidebarNumberShortcutTargets } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
+import {
+  getBotNumberShortcutTargets,
+  getWorkspaceNumberShortcutTargets
+} from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
@@ -90,11 +93,8 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
       if (store.activeView !== 'terminal') {
         return
       }
-      const shortcutTarget = getSidebarNumberShortcutTargets()[index]
-      if (shortcutTarget?.kind === 'bot') {
-        shortcutTarget.target.open()
-      } else if (shortcutTarget) {
-        const { target } = shortcutTarget
+      const target = getWorkspaceNumberShortcutTargets()[index]
+      if (target) {
         activateAndRevealWorkspace(target.id, {
           navigationIntent: 'user-open',
           // Why: the digit addresses a workspace-list row, so show the list it acted on.
@@ -102,6 +102,16 @@ export function registerWorkspaceShortcutIpcBridge(unsubs: (() => void)[]): void
           ...(target.executionHostId ? { executionHostId: target.executionHostId } : {})
         })
       }
+    })
+  )
+
+  unsubs.push(
+    window.api.ui.onJumpToBotIndex((index) => {
+      const store = useAppStore.getState()
+      if (store.activeModal === 'worktree-palette' || store.activeView !== 'terminal') {
+        return
+      }
+      getBotNumberShortcutTargets()[index]?.open()
     })
   )
 

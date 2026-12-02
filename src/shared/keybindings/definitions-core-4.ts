@@ -185,6 +185,25 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     defaultBindings: platformBindings([])
   },
   {
+    id: 'bot.selectByIndex',
+    title: 'Select Bot 1–9',
+    group: 'Bots',
+    scope: 'global',
+    searchKeywords: [
+      'shortcut',
+      'bot',
+      'bots',
+      'select',
+      'switch',
+      'number',
+      'digit',
+      '1-9',
+      'index'
+    ],
+    // Representative chord for the 1-9 range, as for workspace.selectByIndex; Mod+Shift+3/4/5 are macOS screenshots.
+    defaultBindings: platformBindings(['Mod+Alt+1'])
+  },
+  {
     id: 'botItem.back',
     title: 'Back to Items',
     group: 'Bots',
