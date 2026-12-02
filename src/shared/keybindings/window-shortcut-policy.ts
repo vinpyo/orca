@@ -41,6 +41,7 @@ export type WindowShortcutAction =
   | { type: 'switchRecentTab' }
   | { type: 'jumpToWorktreeIndex'; index: number }
   | { type: 'jumpToTabIndex'; index: number }
+  | { type: 'jumpToBotIndex'; index: number }
   | { type: 'worktreeHistoryNavigate'; direction: 'back' | 'forward' }
   | { type: 'dictationKeyDown' }
 
@@ -254,6 +255,17 @@ export function resolveWindowShortcutAction(
     return { type: 'jumpToWorktreeIndex', index: worktreeIndex }
   }
 
+  const botIndex = matchKeybindingDigitIndex(
+    'bot.selectByIndex',
+    input,
+    platform,
+    keybindings,
+    options
+  )
+  if (botIndex !== null) {
+    return { type: 'jumpToBotIndex', index: botIndex }
+  }
+
   const tabIndex = matchKeybindingDigitIndex(
     'tab.selectByIndex',
     input,
@@ -315,6 +327,8 @@ export function getWindowShortcutActionId(action: WindowShortcutAction): Keybind
       return 'workspace.selectByIndex'
     case 'jumpToTabIndex':
       return 'tab.selectByIndex'
+    case 'jumpToBotIndex':
+      return 'bot.selectByIndex'
   }
 }
 

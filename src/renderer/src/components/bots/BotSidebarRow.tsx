@@ -41,7 +41,7 @@ export type BotSidebarRowProps = {
   /** Set for a row that folds: whether it is unfolded. */
   expanded?: boolean
   onOpen: (event: { detail: number; target: EventTarget; repeat?: boolean }) => void
-  /** Set for a row Cmd/Ctrl+1–9 can address, so its number shows while the modifier is held. */
+  /** Set for a row the bot 1–9 shortcut can address, so its number shows while that shortcut's modifiers are held. */
   numberHintKey?: string
   onRename: (name: string) => Promise<void>
   beginRename?: boolean
@@ -126,7 +126,9 @@ export function BotSidebarRow({
             }
           }}
         >
-          {numberHintKey ? <SidebarNumberHintBadge hintKey={numberHintKey} /> : null}
+          {numberHintKey ? (
+            <SidebarNumberHintBadge hintKey={numberHintKey} actionId="bot.selectByIndex" />
+          ) : null}
           {/* Exceptions sit on the picture's corner, the same in both card styles. */}
           <span className="relative mr-2 shrink-0">
             <span className="flex" style={botAvatarBadgeCutout(badge)}>
