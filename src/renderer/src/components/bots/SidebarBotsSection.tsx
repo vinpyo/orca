@@ -59,6 +59,7 @@ import {
   useBotsActiveHome,
   useBotsKeyboardCyclePublication
 } from './bots-keyboard-cycle-publication'
+import { useBotNumberShortcutTargets } from './use-bot-number-shortcut-targets'
 
 /** Lists bots from this computer and paired servers in the sidebar. */
 export function SidebarBotsSection({
@@ -218,6 +219,7 @@ export function SidebarBotsSection({
     getScrollContainer: () => listRef.current
   })
   const listShown = !collapsed && entries.length > 0
+  useBotNumberShortcutTargets({ entries, listed: listShown && !searchOpen, onOpenBot })
   const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
   // Previous/Next workspace reaches the bot rows on screen, and a held key previews them as in Projects.
   useBotsKeyboardCyclePublication({ entries, listRef, listShown, onOpenBot })
