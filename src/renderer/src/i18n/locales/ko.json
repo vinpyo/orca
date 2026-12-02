@@ -28572,6 +28572,10 @@
       "installing": "Orca {{version}} 설치 중…",
       "restarting": "Orca가 자동으로 다시 시작됩니다."
     },
+    "localBuildReady": {
+      "title": "로컬 빌드 준비 완료",
+      "summary": "로컬 빌드 Orca {{version}}이(가) 준비되었습니다. 준비가 되면 다시 시작하세요."
+    },
     "emergencyRequired": {
       "title": "Orca {{version}}이(가) 필요합니다",
       "summary": "Orca {{version}}이(가) 필요합니다. 다시 시작하여 업데이트하세요."

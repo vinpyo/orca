@@ -28497,6 +28497,10 @@
       "installing": "Installing Orca {{version}}…",
       "restarting": "Orca will restart automatically."
     },
+    "localBuildReady": {
+      "title": "Local build ready",
+      "summary": "Local build Orca {{version}} is ready. Restart when you're ready."
+    },
     "emergencyRequired": {
       "title": "Orca {{version}} is required",
       "summary": "Orca {{version}} is required. Restart to update."

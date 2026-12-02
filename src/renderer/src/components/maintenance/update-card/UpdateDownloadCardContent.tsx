@@ -114,6 +114,7 @@ export function UpdateReadyToInstallContent({
   requiredByTeam,
   requiredByOrca,
   automaticInstallHeld,
+  localBuild,
   onRestart,
   onClose
 }: {
@@ -121,6 +122,7 @@ export function UpdateReadyToInstallContent({
   requiredByTeam?: boolean
   requiredByOrca?: boolean
   automaticInstallHeld?: boolean
+  localBuild?: boolean
   onRestart: () => void
   onClose: () => void
 }): React.JSX.Element {
@@ -129,7 +131,9 @@ export function UpdateReadyToInstallContent({
     <div className="flex flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-semibold">
-          {t('auto.components.UpdateCard.17412483da', 'Ready to Install')}
+          {localBuild
+            ? t('updates.localBuildReady.title', 'Local build ready')
+            : t('auto.components.UpdateCard.17412483da', 'Ready to Install')}
         </h3>
         {!requiredByTeam && (
           <Button
@@ -156,11 +160,17 @@ export function UpdateReadyToInstallContent({
                 'Your team requires Orca {{version}}. Restart to update.',
                 { version }
               )
-            : t(
-                'auto.components.UpdateCard.6714206e5a',
-                "Orca v{{value0}} is downloaded. Restart when you're ready.",
-                { value0: version }
-              )}
+            : localBuild
+              ? t(
+                  'updates.localBuildReady.summary',
+                  "Local build Orca {{version}} is ready. Restart when you're ready.",
+                  { version }
+                )
+              : t(
+                  'auto.components.UpdateCard.6714206e5a',
+                  "Orca v{{value0}} is downloaded. Restart when you're ready.",
+                  { value0: version }
+                )}
       </p>
       {automaticInstallHeld && (
         <p className="text-xs text-muted-foreground">

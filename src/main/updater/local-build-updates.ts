@@ -8,6 +8,6 @@ export function showLocalBuildUpdatesNotice(): void {
     type: 'info',
     message: 'Local build: in-app updates are off',
     detail:
-      'This Orca is a local build. The weekly automation in ~/data/orca/local-build builds new releases and installs them when you quit Orca.'
+      'This Orca is a local build. The weekly automation in ~/data/orca/local-build builds new releases. When a build is ready, Orca shows a Restart to Update card.'
   })
 }
