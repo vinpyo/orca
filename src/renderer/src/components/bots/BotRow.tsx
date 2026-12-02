@@ -26,6 +26,7 @@ import { BotUpNextCount } from './BotUpNextCount'
 import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
+import { botRowNumberHintKey } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 
 type BotRowFold = {
   folded: boolean
@@ -96,6 +97,7 @@ export function BotRow({
       beginRename={beginRename}
       onBeginRenameConsumed={onBeginRenameConsumed}
       onOpen={open}
+      numberHintKey={botRowNumberHintKey(botSidebarEntryKey(bot))}
       onRename={async (name) => {
         try {
           await updateBot(bot, { name })
