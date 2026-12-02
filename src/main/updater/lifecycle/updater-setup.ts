@@ -57,7 +57,7 @@ export type UpdaterSetupOptions = UpdateNudgeStore &
 /** The app updater: connects its parts to the app and electron-updater, and answers the app's calls. */
 export class UpdaterSetup {
   private isInitialized = false
-  private readonly updater = createUpdaterCollaborators()
+  protected readonly updater = createUpdaterCollaborators()
   private readonly remote = new RemoteServerUpdates({
     ...this.updater,
     isUpdaterReady: () => this.isInitialized
