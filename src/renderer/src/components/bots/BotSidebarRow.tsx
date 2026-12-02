@@ -9,6 +9,7 @@ import type { WorktreeStatus } from '../../../../shared/worktree/row-display/wor
 import { cn } from '@/lib/class-names'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
+import { SidebarNumberHintBadge } from '@/components/sidebar/number-shortcuts/SidebarNumberHintBadge'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
   BotAvatarStatusBadge,
@@ -42,6 +43,8 @@ export type BotSidebarRowProps = {
   /** Set for a row that folds: whether it is unfolded. */
   expanded?: boolean
   onOpen: (event: { detail: number; target: EventTarget; repeat?: boolean }) => void
+  /** Set for a row Cmd/Ctrl+1–9 can address, so its number shows while the modifier is held. */
+  numberHintKey?: string
   onRename: (name: string) => Promise<void>
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
@@ -103,6 +106,7 @@ export function BotSidebarRow({
   actionsDisabled = false,
   dragHandle = false,
   onOpen,
+  numberHintKey,
   onRename,
   beginRename = false,
   onBeginRenameConsumed,
@@ -153,6 +157,7 @@ export function BotSidebarRow({
             }
           }}
         >
+          {numberHintKey ? <SidebarNumberHintBadge hintKey={numberHintKey} /> : null}
           {/* Exceptions sit on the picture's corner, the same in both card styles. */}
           <BotSidebarRowPicture
             picture={avatar}

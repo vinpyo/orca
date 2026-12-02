@@ -138,12 +138,13 @@ export function useSidebarWorktreeSelection(args: {
     setVisibleWorktreeIds(renderedWorktreeIds)
     const hasLineageChips = chipKeysByIdentity.size > 0
     setVisibleWorktreeShortcutTargets(
-      renderedWorktrees.map((worktree) => {
+      renderedRows.map(({ worktree, rowKey }) => {
         const lineageGroupKey = hasLineageChips
           ? chipKeysByIdentity.get(getWorktreeHostIdentity(worktree))
           : undefined
         return {
           id: worktree.id,
+          rowKey,
           ...(worktree.hostId ? { executionHostId: worktree.hostId } : {}),
           ...(lineageGroupKey ? { lineageGroupKey } : {})
         }
@@ -154,7 +155,7 @@ export function useSidebarWorktreeSelection(args: {
       setVisibleWorktreeIds(null)
       setVisibleWorktreeShortcutTargets(null)
     }
-  }, [renderedWorktreeIds, renderedWorktrees, sectionRows])
+  }, [renderedRows, renderedWorktreeIds, sectionRows])
 
   return {
     renderedWorktreeIds,
