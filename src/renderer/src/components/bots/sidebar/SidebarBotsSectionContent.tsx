@@ -50,6 +50,7 @@ import {
 } from '../hosts/bot-window-scope'
 import { appStoreActions } from '@/store/actions'
 import * as cycle from './ordering/bots-keyboard-cycle-publication'
+import { useBotNumberShortcutTargets } from './ordering/use-bot-number-shortcut-targets'
 
 const BotEntry = lazyWithPreload(
   () => import('./rows/BotSidebarEntry').then((module) => ({ default: module.BotSidebarEntry })),
@@ -163,6 +164,7 @@ export function SidebarBotsSectionContent({
   const showNoFolder =
     draggingId && grouped && drag.draggedKeys.some((key) => grouped.byKey.has(key))
   const listShown = !collapsed && rows.length > 0
+  useBotNumberShortcutTargets({ entries, listed: listShown && !searchOpen, onOpenBot })
   // Previous/Next workspace reaches the bot rows on screen, and a held key previews them as in Projects.
   cycle.useBotsKeyboardCyclePublication({ entries, listRef, listShown, onOpenBot })
   const { keyboardPreview, isActiveHome } = cycle.useBotsActiveHome(botWorkspaceId, entries)

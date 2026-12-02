@@ -11,6 +11,7 @@ import type { WorktreeStatus } from '../../../../../../shared/worktree/row-displ
 import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectDrawsWorktreeCardV2 } from '@/store/appearance/worktree-card-style'
+import { SidebarNumberHintBadge } from '@/components/sidebar/number-shortcuts/SidebarNumberHintBadge'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   BotAvatarStatusBadge,
@@ -56,6 +57,8 @@ export type BotSidebarRowProps = {
   /** The Bots section's reorder: this row is where a drag starts. */
   dragHandle?: boolean
   onOpen: (event: { detail: number; target: EventTarget; repeat?: boolean }) => void
+  /** Set for a row Cmd/Ctrl+1–9 can address, so its number shows while the modifier is held. */
+  numberHintKey?: string
   onRename: (name: string) => Promise<void>
   beginRename?: boolean
   onBeginRenameConsumed?: () => void
@@ -135,6 +138,7 @@ export function BotSidebarRow({
   actionsDisabled = false,
   dragHandle = false,
   onOpen,
+  numberHintKey,
   onRename,
   beginRename = false,
   onBeginRenameConsumed,
@@ -229,6 +233,7 @@ export function BotSidebarRow({
             }
           }}
         >
+          {numberHintKey ? <SidebarNumberHintBadge hintKey={numberHintKey} /> : null}
           {/* Exceptions sit on the picture's corner, the same in both card styles. */}
           <BotSidebarRowPicture
             picture={avatar}

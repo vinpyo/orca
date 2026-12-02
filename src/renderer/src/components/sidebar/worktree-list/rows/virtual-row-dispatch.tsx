@@ -9,7 +9,7 @@ import type {
   WorkspaceStatusDefinition
 } from '../../../../../../shared/worktree/types'
 import { getWorkspaceStatus } from '../../../../../../shared/workspace/status/workspace-statuses'
-import { isWorkspaceItemRow } from '../listing/renderable-rows'
+import { isWorkspaceItemRow, workspaceRowKey } from '../listing/renderable-rows'
 import { folderWorkspaceToWorktree } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { isActiveSidebarWorkspace } from '../../../../../../shared/sidebar-list/selection/active-workspace'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
@@ -41,6 +41,8 @@ import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { WorktreeRowDragState } from '../drag/row-state'
 import type { Translate } from '@/i18n/use-translate'
+import { SidebarNumberHintBadge } from '../../number-shortcuts/SidebarNumberHintBadge'
+import { workspaceRowNumberHintKey } from '../../number-shortcuts/sidebar-number-shortcut-targets'
 
 export type WorktreeVirtualRowContext = {
   dragUnitsByRow: ReadonlyMap<number, { identity: string }>
@@ -262,6 +264,7 @@ export function renderWorktreeVirtualRow(
           />
         )}
         <div className={cn('relative', sourceHidden && 'pointer-events-none opacity-0')}>
+          <SidebarNumberHintBadge hintKey={workspaceRowNumberHintKey(workspaceRowKey(row))} />
           {folder
             ? renderFolderWorkspaceOption({
                 ctx: ctx.folderWorkspace,

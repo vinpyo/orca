@@ -55,6 +55,7 @@ import {
 } from '@/lib/workspace/sidebar-visibility/sidebar-filter-actions'
 import { NO_HIDDEN_PROJECTS } from '../../../../../../shared/project/catalog/hidden-projects'
 import { forEachRenderedWorkspaceRow } from '../navigation/worktree-sidebar-row-preference'
+import { workspaceRowKey } from './renderable-rows'
 
 export type VisibleWorktreeShortcutTarget = {
   id: string
@@ -62,6 +63,8 @@ export type VisibleWorktreeShortcutTarget = {
   lineageGroupKey?: string
   /** Present for collapsed popped-out project marker rows; selecting focuses that window. */
   focusWindowKey?: string
+  /** The workspace row's key; its number hint renders only while the list is mounted. */
+  rowKey?: string
 }
 /** Publish rendered order for shortcut parity; [] means no visible rows, null means the list is unmounted. */
 let _publishedVisibleShortcutTargets: VisibleWorktreeShortcutTarget[] | null = null
@@ -249,6 +252,7 @@ export function buildShortcutTargetsFromRenderedRows(
     (row) => {
       targets.push({
         id: row.worktree.id,
+        rowKey: row.rowKey,
         ...(row.worktree.hostId ? { executionHostId: row.worktree.hostId } : {}),
         ...(row.lineageGroupKey && row.lineageChildCount > 0
           ? { lineageGroupKey: row.lineageGroupKey }
@@ -259,6 +263,7 @@ export function buildShortcutTargetsFromRenderedRows(
       const worktree = getFolderWorkspaceWorktree(row.folderWorkspace)
       targets.push({
         id: worktree.id,
+        rowKey: workspaceRowKey(row),
         ...(worktree.hostId ? { executionHostId: worktree.hostId } : {}),
         ...(row.lineageGroupKey ? { lineageGroupKey: row.lineageGroupKey } : {})
       })
