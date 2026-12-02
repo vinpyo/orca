@@ -134,6 +134,7 @@ export function UpdateCardStateContent({
         version={status.version}
         requiredByTeam={status.requiredByTeam}
         requiredByOrca={status.requiredByOrca}
+        localBuild={isLocalBuild}
         onRestart={onInstallRetry}
         onClose={onCollapse}
       />

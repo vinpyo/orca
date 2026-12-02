@@ -15,8 +15,13 @@ import { UpdaterSetup, type UpdaterSetupOptions } from './lifecycle/updater-setu
 import type { UpdateInstallMode } from './lifecycle/updater-state'
 import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/desktop-client-report'
 import { registerUpdaterService } from './updater-service-slot'
+import { LOCAL_BUILD_MANAGES_UPDATES } from './local-build-updates'
+import { LocalBuildInstallOffer } from './local-build-install/local-build-install-offer'
+import { LocalBuildUpdaterSetup } from './local-build-install/local-build-updater-setup'
 
-const updater = new UpdaterSetup()
+const updater = LOCAL_BUILD_MANAGES_UPDATES
+  ? new LocalBuildUpdaterSetup(new LocalBuildInstallOffer())
+  : new UpdaterSetup()
 setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
 registerUpdaterService({
   getUpdateStatus: () => updater.getUpdateStatus(),
