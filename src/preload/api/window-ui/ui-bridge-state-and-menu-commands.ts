@@ -150,6 +150,11 @@ export const uiStateAndMenuCommandsApi = {
     const listener = (_event: Electron.IpcRendererEvent, index: number) => callback(index)
     return subscribeToIpc('ui:jumpToWorktreeIndex', listener)
   },
+  onModifierChordConsumed: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    ipcRenderer.on('ui:modifierChordConsumed', listener)
+    return () => ipcRenderer.removeListener('ui:modifierChordConsumed', listener)
+  },
   onJumpToTabIndex: (callback: (index: number) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, index: number) => callback(index)
     return subscribeToIpc('ui:jumpToTabIndex', listener)

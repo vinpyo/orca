@@ -2,7 +2,7 @@ import { TOGGLE_QUICK_COMMANDS_MENU_EVENT } from '@/lib/terminal/quick-commands/
 import { TOGGLE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
 import { activateTabNumberShortcut } from '@/lib/keyboard/tab-number-shortcuts'
 import { emitCmdJRowIndexJump } from '@/lib/workspace/search/palette/cmd-j-row-index-jump'
-import { getVisibleWorktreeShortcutTargets } from '@/components/sidebar/worktree-list/listing/visible-worktrees'
+import { getSidebarNumberShortcutTargets } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { focusWindowByKey } from '@/lib/workspace/ownership/window-ownership-client'
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
@@ -64,9 +64,11 @@ export function jumpToWorktreeIndexFromShortcut(index: number): void {
   if (store.activeView !== 'terminal') {
     return
   }
-  const visibleTargets = getVisibleWorktreeShortcutTargets()
-  const target = visibleTargets[index]
-  if (target) {
+  const shortcutTarget = getSidebarNumberShortcutTargets()[index]
+  if (shortcutTarget?.kind === 'bot') {
+    shortcutTarget.target.open()
+  } else if (shortcutTarget) {
+    const { target } = shortcutTarget
     if (target.focusWindowKey) {
       void focusWindowByKey(target.focusWindowKey)
       return

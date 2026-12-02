@@ -48,6 +48,7 @@ import { BotShareMark, useBotShareLine } from './sharing/BotShareMark'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { BotTeamShareDialogHost } from './team-share/BotTeamShareDialogHost'
 import { useBotPanelSharing } from './team-share/use-bot-panel-sharing'
+import { botRowNumberHintKey } from '@/components/sidebar/number-shortcuts/sidebar-number-shortcut-targets'
 
 type BotRowFold = {
   folded: boolean
@@ -152,6 +153,7 @@ export function BotRow({
         beginRename={beginRename}
         onBeginRenameConsumed={onBeginRenameConsumed}
         onOpen={open}
+        numberHintKey={botRowNumberHintKey(botSidebarEntryKey(bot))}
         onRename={async (name) => {
           try {
             await updateBot(bot, { name })
