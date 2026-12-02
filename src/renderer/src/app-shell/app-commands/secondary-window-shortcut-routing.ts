@@ -34,6 +34,7 @@ import { findPluginCommandForKeybinding } from '@/lib/plugins/commands/plugin-co
 import { runPluginCommandFromKeybinding } from '@/lib/plugins/commands/plugin-command-execution'
 import { createBareOrShiftOnlyKeybindingMatcher } from '@/hooks/app-commands/global-keybinding-fast-path'
 import {
+  jumpToBotIndexFromShortcut,
   jumpToTabIndexFromShortcut,
   jumpToWorktreeIndexFromShortcut,
   navigateWorktreeHistoryFromShortcut,
@@ -95,6 +96,8 @@ function runWindowShortcutAction(
       return switchRecentTabFromShortcut()
     case 'jumpToWorktreeIndex':
       return jumpToWorktreeIndexFromShortcut(action.index)
+    case 'jumpToBotIndex':
+      return jumpToBotIndexFromShortcut(action.index)
     case 'jumpToTabIndex':
       return jumpToTabIndexFromShortcut(action.index)
     case 'worktreeHistoryNavigate':

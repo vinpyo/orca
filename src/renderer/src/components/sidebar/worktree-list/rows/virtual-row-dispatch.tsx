@@ -264,7 +264,10 @@ export function renderWorktreeVirtualRow(
           />
         )}
         <div className={cn('relative', sourceHidden && 'pointer-events-none opacity-0')}>
-          <SidebarNumberHintBadge hintKey={workspaceRowNumberHintKey(workspaceRowKey(row))} />
+          <SidebarNumberHintBadge
+            actionId="workspace.selectByIndex"
+            hintKey={workspaceRowNumberHintKey(workspaceRowKey(row))}
+          />
           {folder
             ? renderFolderWorkspaceOption({
                 ctx: ctx.folderWorkspace,

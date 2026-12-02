@@ -41,6 +41,7 @@ export type WindowShortcutAction =
   | { type: 'switchRecentTab' }
   | { type: 'jumpToWorktreeIndex'; index: number }
   | { type: 'jumpToTabIndex'; index: number }
+  | { type: 'jumpToBotIndex'; index: number }
   | { type: 'worktreeHistoryNavigate'; direction: 'back' | 'forward' }
   | { type: 'dictationKeyDown' }
 
@@ -240,6 +241,11 @@ export function resolveWindowShortcutAction(
     return { type: 'jumpToWorktreeIndex', index: worktreeIndex }
   }
 
+  const bot = matchKeybindingDigitIndex('bot.selectByIndex', input, platform, keybindings, options)
+  if (bot !== null) {
+    return { type: 'jumpToBotIndex', index: bot }
+  }
+
   const tabIndex = matchKeybindingDigitIndex(
     'tab.selectByIndex',
     input,
@@ -265,10 +271,7 @@ export function isPunctuationIndexJump(
   input: WindowShortcutInput,
   platform: NodeJS.Platform
 ): boolean {
-  return (
-    (action.type === 'jumpToWorktreeIndex' || action.type === 'jumpToTabIndex') &&
-    digitFromInput(input, platform) === null
-  )
+  return 'index' in action && digitFromInput(input, platform) === null
 }
 
 export function getWindowShortcutActionId(action: WindowShortcutAction): KeybindingActionId | null {
@@ -313,6 +316,8 @@ export function getWindowShortcutActionId(action: WindowShortcutAction): Keybind
       return 'workspace.selectByIndex'
     case 'jumpToTabIndex':
       return 'tab.selectByIndex'
+    case 'jumpToBotIndex':
+      return 'bot.selectByIndex'
   }
 }
 

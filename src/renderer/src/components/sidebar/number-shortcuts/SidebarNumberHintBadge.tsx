@@ -1,18 +1,30 @@
 import React from 'react'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import { DIGIT_INDEX_ACTION_ID } from '../../worktree-jump/worktree-jump-palette-model'
 import { PaletteRowShortcutBadge } from '../../worktree-jump/rows/worktree-jump-palette-row-content'
 import { useSidebarNumberHint } from './sidebar-number-hints'
+import type { SidebarNumberShortcutActionId } from './sidebar-number-shortcut-targets'
 
-/** The row's Cmd/Ctrl+digit, the Cmd+J palette's chip, over its top-right corner while the modifier is held. Parent must be positioned. */
-export function SidebarNumberHintBadge({ hintKey }: { hintKey: string }): React.JSX.Element | null {
+/** The row's chord in `actionId`'s 1–9 range, the Cmd+J palette's chip, over its top-right corner while that range's modifiers are held. Parent must be positioned. */
+export function SidebarNumberHintBadge({
+  hintKey,
+  actionId
+}: {
+  hintKey: string
+  actionId: SidebarNumberShortcutActionId
+}): React.JSX.Element | null {
   const index = useSidebarNumberHint(hintKey)
-  return index === null ? null : <NumberHintChip index={index} />
+  return index === null ? null : <NumberHintChip index={index} actionId={actionId} />
 }
 
 // Split out so rows without a number never subscribe to the keybindings.
-function NumberHintChip({ index }: { index: number }): React.JSX.Element {
-  const modifierKeys = useShortcutKeyComboDetails(DIGIT_INDEX_ACTION_ID)[0]?.keys.slice(0, -1) ?? []
+function NumberHintChip({
+  index,
+  actionId
+}: {
+  index: number
+  actionId: SidebarNumberShortcutActionId
+}): React.JSX.Element {
+  const modifierKeys = useShortcutKeyComboDetails(actionId)[0]?.keys.slice(0, -1) ?? []
   return (
     // The sidebar's own fill keeps the row's title from showing through the chip's translucent caps.
     <span

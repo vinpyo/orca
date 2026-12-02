@@ -176,6 +176,10 @@ function sendOrcaAction(
     }
     return true
   }
+  if (action?.type === 'jumpToBotIndex') {
+    renderer.send('ui:jumpToBotIndex', action.index)
+    return true
+  }
   const channel = action && ACTION_CHANNELS[action.type]
   if (
     !channel ||
