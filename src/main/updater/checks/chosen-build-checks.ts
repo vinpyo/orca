@@ -14,6 +14,7 @@ import {
 } from '../../../shared/updater/profile-state-build-compatibility'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { AvailableUpdate } from '../lifecycle/available-update'
+import { inAppUpdatesOff } from '../lifecycle/in-app-updates'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { UpdaterCodedError, updaterErrorMessage } from '../lifecycle/updater-coded-error'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
@@ -116,7 +117,7 @@ export class ChosenBuildChecks {
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */
   async checkPinnedBuild(channel: ReleaseChannel, tag: string): Promise<void> {
     const { feed, available, check, status, results, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (inAppUpdatesOff()) {
       status.send({ state: 'not-available', userInitiated: true })
       return
     }

@@ -34,6 +34,7 @@ import { registerAutoUpdaterHandlers } from '../updater-events'
 import { createUpdaterHandlerContext } from '../updater-handler-context'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { handleElectronUpdaterProxyLogin } from './electron-updater-proxy-session'
+import { inAppUpdatesOff } from './in-app-updates'
 import { RemoteServerUpdates } from './remote-server-updates'
 import { sameTeamUpdateRestartScope } from './team-update-restart-record'
 import { resolveUpdateInstallMode, type UpdaterSettingsSource } from './updater-settings'
@@ -220,7 +221,7 @@ export class UpdaterSetup {
       })
     }
 
-    if (!app.isPackaged) {
+    if (inAppUpdatesOff()) {
       return
     }
 

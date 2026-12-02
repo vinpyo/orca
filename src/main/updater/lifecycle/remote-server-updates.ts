@@ -15,6 +15,7 @@ import type { InstallRequests } from '../install/install-requests'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
 import { hasAppImagePathEnvironment } from '../linux-package/appimage-runtime-identity'
 import type { UpdateFeed } from '../releases/update-feed'
+import { inAppUpdatesOff } from './in-app-updates'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateDownloads } from './update-downloads'
 import type { UpdateStatusPublisher } from './update-status-publisher'
@@ -39,7 +40,7 @@ export class RemoteServerUpdates {
 
   support(): RemoteServerUpdateSupport {
     const { settings, installs, isUpdaterReady } = this.updater
-    if (!app.isPackaged) {
+    if (inAppUpdatesOff()) {
       return {
         installMode: settings.installMode,
         automatic: false,

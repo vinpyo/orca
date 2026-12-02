@@ -4,11 +4,13 @@ import type { UpdateCheckOptions } from '../../../shared/updater/update-status-t
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { InstallHandoff } from '../install/install-handoff'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
+import { inAppUpdatesOff } from '../lifecycle/in-app-updates'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import { isPendingTeamRestart } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
+import { LOCAL_BUILD_MANAGES_UPDATES, showLocalBuildUpdatesNotice } from '../local-build-updates'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
 import type { ReleaseFeedPin } from '../releases/release-feed-pin'
 import type { UpdateFeed } from '../releases/update-feed'
@@ -89,7 +91,7 @@ export class UpdateChecks {
     if (!feed.isRoutine && !teamRules.hold(status.pendingInstallVersion(), false)) {
       return false
     }
-    if (!app.isPackaged) {
+    if (inAppUpdatesOff()) {
       status.send({ state: 'not-available' })
       return false
     }
@@ -166,6 +168,10 @@ export class UpdateChecks {
     }
     if (!app.isPackaged) {
       status.send({ state: 'not-available', userInitiated: true })
+      return
+    }
+    if (LOCAL_BUILD_MANAGES_UPDATES) {
+      showLocalBuildUpdatesNotice()
       return
     }
     const team = settings.teamPolicy()
