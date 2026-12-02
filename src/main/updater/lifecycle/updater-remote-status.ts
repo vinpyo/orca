@@ -19,7 +19,7 @@ export abstract class UpdaterRemoteStatus extends UpdaterNudge {
   }
 
   protected getRemoteServerUpdateSupport(): RemoteServerUpdateSupport {
-    if (!app.isPackaged) {
+    if (this.inAppUpdatesOff()) {
       return {
         installMode: this.updateInstallMode,
         automatic: false,
