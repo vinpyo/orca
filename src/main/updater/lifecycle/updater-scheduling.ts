@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { LOCAL_BUILD_MANAGES_UPDATES } from '../local-build-updates'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import {
@@ -12,6 +13,10 @@ import { UpdaterCheckFailure } from './updater-check-failure'
 import { getDelayedUpdateWakeDelayMs } from '../releases/updater-release-delay'
 
 export abstract class UpdaterScheduling extends UpdaterCheckFailure {
+  protected inAppUpdatesOff(): boolean {
+    return !app.isPackaged || LOCAL_BUILD_MANAGES_UPDATES
+  }
+
   protected getAutomaticRetryInterval(): number {
     return AUTO_UPDATE_RETRY_INTERVAL_MS
   }
@@ -82,7 +87,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     ) {
       return false
     }
-    if (!app.isPackaged) {
+    if (this.inAppUpdatesOff()) {
       this.sendStatus({ state: 'not-available' })
       return false
     }

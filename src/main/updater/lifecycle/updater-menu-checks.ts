@@ -11,6 +11,7 @@ import { UpdaterCodedError } from './updater-coded-error'
 import { UpdaterScheduling } from './updater-scheduling'
 import { isPendingTeamRestart, ReleaseFeedPreflightError } from './updater-state'
 import type { UpdateCheckVariant } from './updater-types'
+import { LOCAL_BUILD_MANAGES_UPDATES, showLocalBuildUpdatesNotice } from '../local-build-updates'
 
 export abstract class UpdaterMenuChecks extends UpdaterScheduling {
   protected checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
@@ -26,6 +27,10 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     }
     if (!app.isPackaged) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
+      return
+    }
+    if (LOCAL_BUILD_MANAGES_UPDATES) {
+      showLocalBuildUpdatesNotice()
       return
     }
     const team = this.getTeamUpdatePolicy?.()
