@@ -105,10 +105,6 @@ prune_old_apps() {
 
 push_fork() {
   local version="$1" lease="$2" token
-  if [[ "${NO_PUSH:-0}" == 1 ]]; then
-    log "NO_PUSH=1: 포크에 올리지 않는다."
-    return 0
-  fi
   token="$(gh auth token --user "$FORK_GH_USER" 2>/dev/null)" || { log "gh 에 $FORK_GH_USER 토큰이 없다."; return 1; }
   log "포크 $FORK_REPO 에 $BRANCH(force-with-lease, 기대값 ${lease:-없음})와 태그 local-v$version 을 올린다."
   GH_TOKEN="$token" git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push -q --atomic \
@@ -227,7 +223,9 @@ main() {
 
   local status=0
   git tag -f "local-v$version" HEAD >/dev/null
-  if push_fork "$version" "$lease" >"$log_dir/push.log" 2>&1; then
+  if [[ "${NO_PUSH:-0}" == 1 ]]; then
+    log "NO_PUSH=1: 포크에 올리지 않았다. 나중에 올릴 때의 기대값은 $lease_file 에 남긴다."
+  elif push_fork "$version" "$lease" >"$log_dir/push.log" 2>&1; then
     rm -f "$lease_file"
     log "포크에 올렸다: https://github.com/$FORK_REPO/tree/$BRANCH"
   else

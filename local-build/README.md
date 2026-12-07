@@ -6,7 +6,7 @@
 
 `local` 브랜치가 곧 패치 목록이다. 따로 둔 커밋 목록 파일(`patches.txt`)은 없앴다.
 
-- `local` 은 공식 태그(지금은 `v1.4.284`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
+- `local` 은 공식 태그(지금은 `v1.4.293`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
 - `git log v<기준 버전>..local` 이 얹은 커밋을 보인다.
 - 공개 포크 `vinpyo/orca` 의 `local` 브랜치가 이 브랜치를 보관한다. 빌드할 때마다 `build.sh` 가 force-with-lease 로 올린다.
 - 포크의 `main` 은 원본 `stablyai/orca` 의 `main` 을 따라가게 둔다. 로컬 빌드는 포크의 `main` 을 쓰지 않는다. `local` 만 쓴다.
@@ -42,6 +42,13 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
   - `use-selection.ts`: v1.4.283 은 lineage 칩이 없으면 `chipKeysByIdentity` 를 읽지 않는다. 그 조건을 남기고, 번호 힌트가 쓰는 `renderedRows` 와 `rowKey` 를 썼다.
 - v1.4.284: 충돌이 없었다. v1.4.284 는 네이티브 도우미 `Orca Menu Bar.app` 을 더했다. electron-builder 는 이 도우미가 없으면 멈춘다. 그래서 `build.sh` 에 `native-menu-bar` 단계를 더했다.
 - 2026-12-02: 커밋 목록 파일 대신 `local` 브랜치를 쓴다. 이때 커밋 네 개의 author 와 committer 를 포크 계정으로 다시 썼다. 트리는 바뀌지 않았다.
+- v1.4.293: 커밋 세 개가 충돌했다. 각 충돌에서 v1.4.293 의 코드를 남기고, 패치의 변경만 다시 얹었다.
+  - 번호 힌트 커밋, `BotRow.tsx`: v1.4.293 은 봇 공유(`BotShareMark`, `BotTeamShareDialogHost`)를 더하고 행을 `<>...</>` 로 감쌌다. v1.4.293 의 코드를 남기고, `botRowNumberHintKey` import 와 `numberHintKey` prop 을 다시 넣었다.
+  - 업데이트 끄기 커밋, `updater-menu-checks.ts`: v1.4.293 의 import(`ReleaseFeedPreflightError`, `UpdateCheckVariant`)를 남기고, `local-build-updates` import 를 더했다.
+  - 업데이트 끄기 커밋, `updater-nudge.ts`: v1.4.293 은 넛지 관문에 `areBackgroundUpdateChecksEnabled()` 를 더했다. 관문을 `this.inAppUpdatesOff() || !this.areBackgroundUpdateChecksEnabled()` 로 고쳤다.
+  - 업데이트 카드 커밋, `UpdateCardStateContent.tsx` 와 `UpdateDownloadCardContent.tsx`: v1.4.293 은 `automaticInstallHeld` prop 을 더했다. 이 prop 과 패치의 `localBuild` prop 을 둘 다 남겼다.
+  - v1.4.293 은 Rust 도우미 `orca-sidecar` 와 `orca-terminal-host` 를 더했다. electron-builder 의 beforePack 이 cargo 로 이 도우미를 빌드한다. 그래서 `build.sh` 에 단계를 더하지 않았다.
+  - 고친 뒤 `pnpm tc:node`, `pnpm tc:web`, 패치의 테스트 두 파일이 통과했다.
 
 ## 이 빌드가 공식 앱과 다른 점
 
@@ -112,7 +119,8 @@ Orca 는 이 조건을 세 때에 확인한다. 업데이터를 설정할 때(�
 - rebase 의 committer 는 포크 계정이다. 다시 쌓은 커밋에 다른 메일이 있으면, 빌드 전에 포크 계정으로 다시 쓴다.
 - 기준 버전과 새 버전이 같으면 rebase 하지 않는다. 새 버전이 기준 버전보다 낮으면 멈춘다.
 - 빌드한 앱의 서명(`codesign --verify --deep --strict`)과 버전을 검사한다. 검사가 실패하면 0 이 아닌 코드로 끝난다.
-- 빌드가 성공하면, 로컬 태그 `local-v<버전>` 을 HEAD 에 만든다. 그다음 `local` 과 그 태그를 한 번의 push(`--atomic`)로 포크에 올린다. push 는 `gh auth token --user vinpyo` 의 토큰을 `GH_TOKEN` 으로 넘기고, git 의 credential helper 를 `gh auth git-credential` 하나로 바꿔서 한다. 토큰은 URL 과 로그에 남지 않는다. `NO_PUSH=1` 이면 올리지 않는다.
+- 빌드가 성공하면, 로컬 태그 `local-v<버전>` 을 HEAD 에 만든다. 그다음 `local` 과 그 태그를 한 번의 push(`--atomic`)로 포크에 올린다. push 는 `gh auth token --user vinpyo` 의 토큰을 `GH_TOKEN` 으로 넘기고, git 의 credential helper 를 `gh auth git-credential` 하나로 바꿔서 한다. 토큰은 URL 과 로그에 남지 않는다.
+- `NO_PUSH=1` 이면 포크에 올리지 않는다. 이때 `logs/<버전>/fork-lease` 를 지우지 않는다. 나중에 "포크에 다시 올리기"로 올릴 때 이 파일의 값을 기대값으로 쓴다.
 - 빌드 앱은 버전이 가장 높은 2개만 남긴다(`KEEP_APPS`).
 - 마지막 줄은 `앱: <경로>` 다.
 
@@ -196,6 +204,7 @@ GH_TOKEN="$(gh auth token --user vinpyo)" git -c credential.helper= -c 'credenti
 ## 빌드 환경
 
 - 이 Mac 에는 Xcode 가 없다. Swift 도우미 4개는 `--single-arch` 로 arm64 만 빌드한다. `computer-macos` 와 `menu-bar-macos` 는 Command Line Tools 로 universal 빌드가 된다. `menu-bar-macos` 의 x86_64 쪽은 링크 경고(`libswiftCompatibilityPacks.a`)를 남긴다. 이 Mac 은 arm64 쪽만 쓴다.
+- Rust 도우미(`orca-sidecar`, `orca-terminal-host`)는 Homebrew 의 cargo 로 빌드한다. 이 Mac 에는 rustup 이 없다. 그래서 호스트 대상(`aarch64-apple-darwin`)만 빌드할 수 있다.
 - 각 단계의 로그는 `~/data/orca/local-build/logs/<버전>/` 에 남는다. `build.out` 은 `build.sh` 의 전체 출력이다. `rebase.log` 는 rebase 출력, `push.log` 는 포크 push 출력이다.
 
 ## 파일
