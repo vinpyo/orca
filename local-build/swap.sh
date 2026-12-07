@@ -19,7 +19,7 @@ die() { printf '[swap] 중단: %s\n' "$*" >&2; exit 1; }
 
 app_version() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist" 2>/dev/null || echo '?'; }
 team_id() { codesign -dv "$1" 2>&1 | sed -n 's/^TeamIdentifier=//p'; }
-orca_main_running() { pgrep -f "^$INSTALLED_APP/Contents/MacOS/Orca( |\$)" >/dev/null 2>&1; }
+orca_main_running() { pgrep -a -f "^$INSTALLED_APP/Contents/MacOS/Orca( |\$)" >/dev/null 2>&1; }
 
 latest_built_app() {
   find "$BASE_DIR" -mindepth 1 -maxdepth 1 -type d -name 'Orca-*-cmdhints.app' |
