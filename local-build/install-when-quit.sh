@@ -21,7 +21,7 @@ export BASE_DIR INSTALLED_APP
 
 log() { printf '[auto-install %s] %s\n' "$(date '+%F %T')" "$*" >>"$LOG_FILE"; }
 app_version() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist" 2>/dev/null || echo '?'; }
-orca_main_running() { pgrep -f "^$INSTALLED_APP/Contents/MacOS/Orca( |\$)" >/dev/null 2>&1; }
+orca_main_running() { pgrep -a -f "^$INSTALLED_APP/Contents/MacOS/Orca( |\$)" >/dev/null 2>&1; }
 waiter_pid() {
   local pid
   pid="$(cat "$PID_FILE" 2>/dev/null || true)"
