@@ -25,6 +25,7 @@ vi.mock('electron', () => ({
   powerMonitor: new EventEmitter()
 }))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => autoUpdater }))
+vi.mock('../local-build-updates', () => ({ LOCAL_BUILD_MANAGES_UPDATES: false }))
 vi.mock('../mac-install/macos-shipit-scheduling', () => ({ configureMacShipItScheduling: vi.fn() }))
 vi.mock('../linux-package/linux-update-package-type', () => ({
   getLinuxPackageType: () => 'non-root',
