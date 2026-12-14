@@ -21,6 +21,7 @@ const jsUpdater = Object.assign(new EventEmitter(), {
   checkForUpdates: vi.fn(async (): Promise<unknown> => null)
 })
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => jsUpdater }))
+vi.mock('../local-build-updates', () => ({ LOCAL_BUILD_MANAGES_UPDATES: false }))
 
 const NOW = Date.UTC(2026, 10, 27, 12)
 const original = {

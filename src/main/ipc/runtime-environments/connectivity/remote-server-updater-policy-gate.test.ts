@@ -23,6 +23,7 @@ const FIXED_NOW = Date.UTC(2026, 11, 1)
 vi.mock('electron', () => ({
   app: { isPackaged: true, getVersion: () => '2.0.0' }
 }))
+vi.mock('../../../updater/local-build-updates', () => ({ LOCAL_BUILD_MANAGES_UPDATES: false }))
 vi.mock('../../../updater/linux-package/linux-update-package-type', () => ({
   getLinuxPackageType: () => 'non-root'
 }))
