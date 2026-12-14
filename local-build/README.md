@@ -1,12 +1,12 @@
 # Orca 로컬 빌드 (공식 릴리스 + ⌘ 번호 힌트)
 
-로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.284-cmdhints.app`(태그 `local-v1.4.284`)이다.
+로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.293-cmdhints.app`(태그 `local-v1.4.293`)이다.
 
 ## 브랜치와 포크
 
 `local` 브랜치가 곧 패치 목록이다. 따로 둔 커밋 목록 파일(`patches.txt`)은 없앴다.
 
-- `local` 은 공식 태그(지금은 `v1.4.293`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
+- `local` 은 공식 태그(지금은 `v1.4.309`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
 - `git log v<기준 버전>..local` 이 얹은 커밋을 보인다.
 - 공개 포크 `vinpyo/orca` 의 `local` 브랜치가 이 브랜치를 보관한다. 빌드할 때마다 `build.sh` 가 force-with-lease 로 올린다.
 - 포크의 `main` 은 원본 `stablyai/orca` 의 `main` 을 따라가게 둔다. 로컬 빌드는 포크의 `main` 을 쓰지 않는다. `local` 만 쓴다.
@@ -49,6 +49,12 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
   - 업데이트 카드 커밋, `UpdateCardStateContent.tsx` 와 `UpdateDownloadCardContent.tsx`: v1.4.293 은 `automaticInstallHeld` prop 을 더했다. 이 prop 과 패치의 `localBuild` prop 을 둘 다 남겼다.
   - v1.4.293 은 Rust 도우미 `orca-sidecar` 와 `orca-terminal-host` 를 더했다. electron-builder 의 beforePack 이 cargo 로 이 도우미를 빌드한다. 그래서 `build.sh` 에 단계를 더하지 않았다.
   - 고친 뒤 `pnpm tc:node`, `pnpm tc:web`, 패치의 테스트 두 파일이 통과했다.
+- v1.4.309: 커밋 두 개가 충돌했다.
+  - 번호 힌트 커밋, `SidebarBotsSection.tsx`: v1.4.309 는 같은 자리에 `appStoreActions` 와 `bots-keyboard-cycle-publication` import 를 더했다. 이 import 와 패치의 `useBotNumberShortcutTargets` import 를 모두 남겼다.
+  - 업데이트 끄기 커밋, `updater-nudge.ts`: v1.4.309 는 넛지 관문에서 `areBackgroundUpdateChecksEnabled()` 를 뺐다. 업데이트를 꺼도 `nudge.json` 의 rollout 플래그를 받기 위해서다. 관문을 `this.inAppUpdatesOff()` 로 고쳤다.
+  - 로컬 빌드는 전과 같이 `nudge.json` 을 받지 않는다. 그래서 rollout 플래그는 빌드에 든 기본값이나 캐시에 남은 값을 쓴다. Orca 팀이 원격으로 끈 기능도 이 빌드에서는 꺼지지 않는다.
+  - v1.4.309 는 `.gitignore` 에서 `.anti-slop-plugin/` 을 뺐다. 옛 빌드가 만든 이 폴더가 작업 공간에 남으면, `build.sh` 가 커밋하지 않은 변경으로 보고 멈춘다. 그래서 이 폴더를 작업 공간 밖으로 옮겼다.
+  - 업데이터 테스트 네 파일이 로컬 빌드 스위치 때문에 실패했다. 이 파일에도 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
 
 ## 이 빌드가 공식 앱과 다른 점
 
@@ -66,7 +72,7 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
 - `UpdaterScheduling.inAppUpdatesOff()` 는 개발 빌드이거나 이 값이 `true` 이면 `true` 를 돌려준다. updater 는 개발 빌드에서 쓰던 관문 5곳에서 이 함수를 쓴다.
 - 그래서 시작할 때의 확인, 주기 확인, 깨어날 때의 확인, 넛지, 버전 고정 빌드, 자동 다운로드가 돌지 않는다. 업데이트 카드와 팝업도 뜨지 않는다.
 - 메뉴나 설정에서 "업데이트 확인"을 누를 때, 준비된 로컬 빌드가 없으면 macOS 안내 창이 "Local build: in-app updates are off" 를 보인다. 준비된 로컬 빌드가 있으면, 아래 "로컬 빌드 업데이트 카드"를 다시 띄운다.
-- `updater-mac-install.test.ts` 는 이 값을 `false` 로 mock 해서 실제 업데이트 흐름을 시험한다.
+- 실제 업데이트 흐름을 시험하는 업데이터 테스트는 이 값을 `false` 로 mock 한다.
 
 ## 로컬 빌드 업데이트 카드
 
