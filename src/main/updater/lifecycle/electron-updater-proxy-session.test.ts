@@ -40,6 +40,7 @@ vi.mock('../windows-bridge-onehop/finishing-window', () => ({
   createFinishingUpdateWindow: vi.fn()
 }))
 vi.mock('../updater-lifecycle-diagnostics', () => ({ recordUpdaterLifecycle: () => {} }))
+vi.mock('../local-build-updates', () => ({ LOCAL_BUILD_MANAGES_UPDATES: false }))
 
 beforeEach(() => {
   vi.resetModules()

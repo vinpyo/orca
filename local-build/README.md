@@ -1,12 +1,12 @@
 # Orca 로컬 빌드 (공식 릴리스 + ⌘ 번호 힌트)
 
-로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.293-cmdhints.app`(태그 `local-v1.4.293`)이다.
+로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.309-cmdhints.app`(태그 `local-v1.4.309`)이다.
 
 ## 브랜치와 포크
 
 `local` 브랜치가 곧 패치 목록이다. 따로 둔 커밋 목록 파일(`patches.txt`)은 없앴다.
 
-- `local` 은 공식 태그(지금은 `v1.4.309`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
+- `local` 은 공식 태그(지금은 `v1.4.316`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
 - `git log v<기준 버전>..local` 이 얹은 커밋을 보인다.
 - 공개 포크 `vinpyo/orca` 의 `local` 브랜치가 이 브랜치를 보관한다. 빌드할 때마다 `build.sh` 가 force-with-lease 로 올린다.
 - 포크의 `main` 은 원본 `stablyai/orca` 의 `main` 을 따라가게 둔다. 로컬 빌드는 포크의 `main` 을 쓰지 않는다. `local` 만 쓴다.
@@ -55,6 +55,16 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
   - 로컬 빌드는 전과 같이 `nudge.json` 을 받지 않는다. 그래서 rollout 플래그는 빌드에 든 기본값이나 캐시에 남은 값을 쓴다. Orca 팀이 원격으로 끈 기능도 이 빌드에서는 꺼지지 않는다.
   - v1.4.309 는 `.gitignore` 에서 `.anti-slop-plugin/` 을 뺐다. 옛 빌드가 만든 이 폴더가 작업 공간에 남으면, `build.sh` 가 커밋하지 않은 변경으로 보고 멈춘다. 그래서 이 폴더를 작업 공간 밖으로 옮겼다.
   - 업데이터 테스트 네 파일이 로컬 빌드 스위치 때문에 실패했다. 이 파일에도 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
+- v1.4.316: 커밋 세 개가 충돌하거나 깨졌다. v1.4.316 은 여러 창(봇 창, 프로젝트 창)과 단축키 라우팅을 바꿨다.
+  - 번호 힌트 커밋, `main-window-shortcut-routing.ts`: v1.4.316 은 `before-input-event` 의 맨 앞에서 `event.defaultPrevented` 를 확인한다. 이 확인을 패치의 감싼 처리기로 옮기고, 그 안에서 `routeInput` 을 부른다.
+  - 번호 힌트 커밋, `SidebarBotsSection.tsx`: v1.4.316 은 본문을 `SidebarBotsSectionContent.tsx` 로 옮겼다. `useBotNumberShortcutTargets` 호출과 import 를 그 파일로 옮겼다. 대상은 전과 같이 `entries` 다. 접힌 폴더 안의 봇은 `entries` 에 없다.
+  - 번호 힌트 커밋, `sidebar/index.tsx`: v1.4.316 의 import 와 섹션 순서 코드를 남기고, `useSidebarNumberHintKeys` 를 다시 넣었다.
+  - 번호 힌트 커밋, `use-selection.ts` 와 `visible-worktrees.ts`: v1.4.316 은 단축키 대상을 `buildShortcutTargetsFromRenderedRows` 로 만든다. 이 함수가 워크트리 행과 폴더 행에 `rowKey` 를 넣게 고쳤다. 프로젝트 창 표시 행(`focusWindowKey`)에는 `rowKey` 가 없다. 그래서 이 행은 ⌘ 번호를 받지만 번호가 보이지 않는다.
+  - 번호 힌트 커밋과 봇 번호 커밋, `workspace-shortcut-ipc-bridge.ts`: v1.4.316 은 처리기를 내보내는 함수로 나눴다. `jumpToWorktreeIndexFromShortcut` 이 `getWorkspaceNumberShortcutTargets()` 를 읽게 하고, `jumpToBotIndexFromShortcut` 을 더했다. 보조 창 라우터(`secondary-window-shortcut-routing.ts`)에도 `jumpToBotIndex` 를 더했다.
+  - 봇 번호 커밋, 키 반복: v1.4.316 은 반복 키 처리를 `window-shortcut-dispatch.ts` 로 옮겼다. `jumpToBotIndex` 의 반복도 그 파일에서 막는다. `window-shortcut-policy.ts` 는 lint 의 300줄 제한에 걸려서 봇 범위 확인을 한 줄로 줄였다.
+  - 업데이트 카드 커밋: v1.4.316 은 `quitAndInstall` 이 `QuitAndInstallAdmission` 을 돌려주게 바꿨다. `requestRestart` 는 카드를 띄우지 않았으면 `null` 을, 카드가 사라졌으면 거절(`version-mismatch`)을, Orca 를 끄면 `{ accepted: true }` 를 돌려준다. 종료 확인에서 취소하면, 렌더러는 전과 같이 `window:unload-prevented` 로 알게 된다.
+  - v1.4.316 은 봇 창에서 ⌘1–9 가 봇 행을 열게 했다(`useBotWindowShortcutTargetsSync`). 이 기능은 패치의 `bot.selectByIndex` 와 따로 있다. 둘 다 남겼다.
+  - 새 업데이터 테스트 두 파일(`electron-updater-proxy-session.test.ts`, `updater-mac-deferred-restart.test.ts`)이 로컬 빌드 스위치 때문에 실패했다. 이 파일에도 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
 
 ## 이 빌드가 공식 앱과 다른 점
 

@@ -57,6 +57,7 @@ vi.mock('../releases/updater-prerelease-feed', () => ({
 vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: async () => null }))
 vi.mock('../updater-lifecycle-diagnostics', () => ({ recordUpdaterLifecycle: () => {} }))
+vi.mock('../local-build-updates', () => ({ LOCAL_BUILD_MANAGES_UPDATES: false }))
 vi.mock('../update-install-exit-watchdog')
 vi.mock('../lifecycle/electron-updater-proxy-session')
 vi.mock('../lifecycle/serve-supervisor-install-park')
