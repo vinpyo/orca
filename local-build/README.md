@@ -1,12 +1,12 @@
 # Orca 로컬 빌드 (공식 릴리스 + ⌘ 번호 힌트)
 
-로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.309-cmdhints.app`(태그 `local-v1.4.309`)이다.
+로컬 빌드는 공식 릴리스 태그에 `local` 브랜치의 커밋을 얹은 arm64 빌드다. 지금 설치된 빌드는 `Orca-1.4.316-cmdhints.app`(태그 `local-v1.4.316`)이다.
 
 ## 브랜치와 포크
 
 `local` 브랜치가 곧 패치 목록이다. 따로 둔 커밋 목록 파일(`patches.txt`)은 없앴다.
 
-- `local` 은 공식 태그(지금은 `v1.4.316`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
+- `local` 은 공식 태그(지금은 `v1.4.324`) 위에 커밋을 쌓는다. 기준 태그는 `local` 의 `package.json` 버전이다. 패치 커밋은 이 버전을 바꾸지 않는다.
 - `git log v<기준 버전>..local` 이 얹은 커밋을 보인다.
 - 공개 포크 `vinpyo/orca` 의 `local` 브랜치가 이 브랜치를 보관한다. 빌드할 때마다 `build.sh` 가 force-with-lease 로 올린다.
 - 포크의 `main` 은 원본 `stablyai/orca` 의 `main` 을 따라가게 둔다. 로컬 빌드는 포크의 `main` 을 쓰지 않는다. `local` 만 쓴다.
@@ -65,6 +65,18 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
   - 업데이트 카드 커밋: v1.4.316 은 `quitAndInstall` 이 `QuitAndInstallAdmission` 을 돌려주게 바꿨다. `requestRestart` 는 카드를 띄우지 않았으면 `null` 을, 카드가 사라졌으면 거절(`version-mismatch`)을, Orca 를 끄면 `{ accepted: true }` 를 돌려준다. 종료 확인에서 취소하면, 렌더러는 전과 같이 `window:unload-prevented` 로 알게 된다.
   - v1.4.316 은 봇 창에서 ⌘1–9 가 봇 행을 열게 했다(`useBotWindowShortcutTargetsSync`). 이 기능은 패치의 `bot.selectByIndex` 와 따로 있다. 둘 다 남겼다.
   - 새 업데이터 테스트 두 파일(`electron-updater-proxy-session.test.ts`, `updater-mac-deferred-restart.test.ts`)이 로컬 빌드 스위치 때문에 실패했다. 이 파일에도 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
+- v1.4.324: 커밋 다섯 개가 충돌하거나 깨졌다. v1.4.324 는 봇 파일을 기능 폴더로 옮기고, 업데이터의 상속 클래스를 작은 객체들로 나눴다.
+  - 번호 힌트 커밋, 봇 파일: v1.4.324 는 `SidebarBotsSectionContent.tsx`, `BotRow.tsx`, `BotSidebarRow.tsx` 를 `bots/sidebar/` 아래로 옮겼다. v1.4.324 의 import 를 남기고, 패치의 import 와 호출을 다시 넣었다. `use-bot-number-shortcut-targets.ts` 도 `bots/sidebar/ordering/` 으로 옮겼다.
+  - 번호 힌트 커밋, `visible-worktrees.ts`: v1.4.324 는 폴더 행에 `lineageGroupKey` 를 더했다. 이 값과 패치의 `rowKey` 를 모두 남겼다.
+  - 번호 힌트 커밋, `virtual-row-dispatch.tsx`: 고정한 폴더 행의 번호 키가 단축키 대상의 `rowKey` 와 달라서 번호가 보이지 않았다. 두 곳이 모두 `workspaceRowKey` 를 쓰게 고쳤다. 이 결함은 v1.4.316 빌드에도 있다.
+  - 봇 번호 커밋, `browser-guest-shortcut-dispatch.ts`: v1.4.324 는 긴 `else if` 를 `sendOrcaAction` 으로 나눴다. `jumpToBotIndex` 를 이 함수에 넣었다.
+  - 봇 번호 커밋, 대화 상자: v1.4.324 는 대화 상자가 열려 있으면 ⌘1–9 이동을 막는다(`isModalBackdropShown`). 봇 이동과 번호 표시에도 같은 조건을 넣었다.
+  - 봇 번호 커밋, `sidebar-number-shortcut-targets.ts`: `selectIsSleepingWorktree` 가 `@/lib/workspace/sleep/` 으로 옮겨져서 import 를 고쳤다.
+  - 업데이트 끄기 커밋: 관문 5곳이 `update-checks.ts`, `chosen-build-checks.ts`, `update-check-monitors.ts`, `remote-server-updates.ts`, `updater-setup.ts` 로 옮겨졌다. 공통 부모 클래스가 없어져서, `inAppUpdatesOff()` 를 함수로 만들었다.
+  - 업데이트 카드 커밋: `LocalBuildUpdaterSetup` 은 이제 `this.updater.status.send` 로 상태를 보낸다. 그래서 `UpdaterSetup` 의 `updater` 를 `protected` 로 바꿨다.
+  - v1.4.324 는 패치가 mock 을 넣었던 업데이터 테스트 여섯 파일을 지웠다. 이 파일은 함께 지웠다. `restart-while-staging.test.ts` 와 `src/main/runtime/` 으로 옮겨진 `remote-server-updater-policy-gate.test.ts` 에 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
+  - v1.4.324 는 Bun AOT 런타임(`orca-runtime`, CLI 와 데몬을 미리 컴파일한 실행 파일)을 앱에 넣을 수 있다. `ORCA_BUNDLED_BUN_AOT_RUNTIME` 이 없으면 넣지 않는다. 원본의 `build:mac` 도 기본값이 같다. `build.sh` 는 이 값을 주지 않는다.
+  - 새 도우미 `orca-process-query` 는 electron-builder 의 beforePack 이 빌드한다. 그래서 `build.sh` 에 단계를 더하지 않았다.
 
 ## 이 빌드가 공식 앱과 다른 점
 
@@ -79,7 +91,7 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
 로컬 빌드는 공식 업데이트를 확인하지 않는다. 업데이트는 주간 자동화가 맡는다. 3번 커밋이 아래와 같이 끈다.
 
 - `src/main/updater/local-build-updates.ts` 의 `LOCAL_BUILD_MANAGES_UPDATES` 가 `true` 다.
-- `UpdaterScheduling.inAppUpdatesOff()` 는 개발 빌드이거나 이 값이 `true` 이면 `true` 를 돌려준다. updater 는 개발 빌드에서 쓰던 관문 5곳에서 이 함수를 쓴다.
+- `src/main/updater/lifecycle/in-app-updates.ts` 의 `inAppUpdatesOff()` 는 개발 빌드이거나 이 값이 `true` 이면 `true` 를 돌려준다. updater 는 개발 빌드에서 쓰던 관문 5곳에서 이 함수를 쓴다.
 - 그래서 시작할 때의 확인, 주기 확인, 깨어날 때의 확인, 넛지, 버전 고정 빌드, 자동 다운로드가 돌지 않는다. 업데이트 카드와 팝업도 뜨지 않는다.
 - 메뉴나 설정에서 "업데이트 확인"을 누를 때, 준비된 로컬 빌드가 없으면 macOS 안내 창이 "Local build: in-app updates are off" 를 보인다. 준비된 로컬 빌드가 있으면, 아래 "로컬 빌드 업데이트 카드"를 다시 띄운다.
 - 실제 업데이트 흐름을 시험하는 업데이터 테스트는 이 값을 `false` 로 mock 한다.
