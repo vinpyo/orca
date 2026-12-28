@@ -91,6 +91,20 @@ dry_run_rebase() {
   return "$status"
 }
 
+# Rust 도우미는 native/rust-toolchain.toml 이 고정한 버전으로 빌드한다. rustup 은 BASE_DIR 안에만 둔다.
+install_rust_toolchain() {
+  local url=https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init init="$RUSTUP_HOME/rustup-init"
+  if [[ ! -x "$CARGO_HOME/bin/rustup" ]]; then
+    mkdir -p "$RUSTUP_HOME" &&
+      curl -fsSL --retry 3 -o "$init" "$url" &&
+      [[ "$(shasum -a 256 "$init" | cut -d' ' -f1)" == "$(curl -fsSL --retry 3 "$url.sha256" | cut -d' ' -f1)" ]] &&
+      chmod +x "$init" &&
+      "$init" -y --no-modify-path --profile minimal --default-toolchain none || return 1
+    rm -f "$init"
+  fi
+  (cd native && rustup toolchain install && cargo --version)
+}
+
 prune_old_apps() {
   local apps=() app
   while IFS= read -r app; do apps+=("$app"); done < <(
@@ -209,6 +223,9 @@ main() {
   if [[ -f config/scripts/native-build/macos/build-menu-bar-macos.mjs ]]; then
     step native-menu-bar node config/scripts/native-build/macos/build-menu-bar-macos.mjs
   fi
+  export RUSTUP_HOME="$BASE_DIR/rust/rustup" CARGO_HOME="$BASE_DIR/rust/cargo"
+  export PATH="$CARGO_HOME/bin:$PATH"
+  step rust-toolchain install_rust_toolchain
   step ensure-runtime pnpm run ensure:electron-runtime
   rm -rf dist/mac-arm64
   step electron-builder env ORCA_BUILD_COMMIT="$(git rev-parse --short=12 HEAD)" \

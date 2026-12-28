@@ -77,6 +77,7 @@ rebase 가 충돌로 멈춘 동안에는, 작업 공간에 `local-build/` 폴더
   - v1.4.324 는 패치가 mock 을 넣었던 업데이터 테스트 여섯 파일을 지웠다. 이 파일은 함께 지웠다. `restart-while-staging.test.ts` 와 `src/main/runtime/` 으로 옮겨진 `remote-server-updater-policy-gate.test.ts` 에 `LOCAL_BUILD_MANAGES_UPDATES` 를 `false` 로 mock 했다.
   - v1.4.324 는 Bun AOT 런타임(`orca-runtime`, CLI 와 데몬을 미리 컴파일한 실행 파일)을 앱에 넣을 수 있다. `ORCA_BUNDLED_BUN_AOT_RUNTIME` 이 없으면 넣지 않는다. 원본의 `build:mac` 도 기본값이 같다. `build.sh` 는 이 값을 주지 않는다.
   - 새 도우미 `orca-process-query` 는 electron-builder 의 beforePack 이 빌드한다. 그래서 `build.sh` 에 단계를 더하지 않았다.
+  - Rust 도우미는 Cargo 1.101 이상이 필요하다(`trim-paths`). Homebrew 의 cargo 는 1.100 이어서 electron-builder 가 멈췄다. `build.sh` 에 `rust-toolchain` 단계를 더했다.
 
 ## 이 빌드가 공식 앱과 다른 점
 
@@ -232,7 +233,7 @@ GH_TOKEN="$(gh auth token --user vinpyo)" git -c credential.helper= -c 'credenti
 ## 빌드 환경
 
 - 이 Mac 에는 Xcode 가 없다. Swift 도우미 4개는 `--single-arch` 로 arm64 만 빌드한다. `computer-macos` 와 `menu-bar-macos` 는 Command Line Tools 로 universal 빌드가 된다. `menu-bar-macos` 의 x86_64 쪽은 링크 경고(`libswiftCompatibilityPacks.a`)를 남긴다. 이 Mac 은 arm64 쪽만 쓴다.
-- Rust 도우미(`orca-sidecar`, `orca-terminal-host`)는 Homebrew 의 cargo 로 빌드한다. 이 Mac 에는 rustup 이 없다. 그래서 호스트 대상(`aarch64-apple-darwin`)만 빌드할 수 있다.
+- Rust 도우미(`orca-sidecar`, `orca-terminal-host`)는 `native/rust-toolchain.toml` 이 고정한 Rust 로 빌드한다. `build.sh` 의 `rust-toolchain` 단계가 rustup(Rust 버전 관리 도구)과 그 Rust 를 `~/data/orca/local-build/rust/` 에 설치한다. 홈 폴더의 `~/.cargo` 와 Homebrew 의 cargo 는 바꾸지 않는다.
 - 각 단계의 로그는 `~/data/orca/local-build/logs/<버전>/` 에 남는다. `build.out` 은 `build.sh` 의 전체 출력이다. `rebase.log` 는 rebase 출력, `push.log` 는 포크 push 출력이다.
 
 ## 파일
@@ -250,6 +251,7 @@ GH_TOKEN="$(gh auth token --user vinpyo)" git -c credential.helper= -c 'credenti
 
 - 위 파일의 심볼릭 링크
 - `Orca-<버전>-cmdhints.app`: 빌드한 앱
+- `rust/`: `build.sh` 가 쓰는 rustup 과 Rust
 - `logs/<버전>/`: 각 빌드의 단계별 로그와 `codesign.txt`
 - `logs/auto-install.log`: 자동 설치 로그
 - `backup/`: `swap.sh install` 이 만드는 백업
